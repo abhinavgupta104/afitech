@@ -1,0 +1,1 @@
+import{s as o,a as c}from"./analytics.DxxSUq96.js";const e=document.getElementById("consent");if(e){const n=()=>{e.hidden=!1};o()||n(),e.addEventListener("click",t=>{const s=t.target.closest("[data-consent]");s&&(c(s.dataset.consent),e.hidden=!0)}),document.addEventListener("click",t=>{t.target.closest("[data-consent-open]")&&(n(),e.querySelector("[data-consent]")?.focus())})}

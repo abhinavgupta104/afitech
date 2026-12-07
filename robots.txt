@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# The quote form handler: nothing to index there.
+Disallow: /api/
 
 Sitemap: https://afitechnologies.co.in/sitemap-index.xml

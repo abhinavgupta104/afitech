@@ -50,11 +50,13 @@
   Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
 
-  # Fonts are self-hosted, so nothing loads from a third-party origin. The
-  # form posts to an external endpoint: widen connect-src/form-action if the
-  # form service changes. script-src 'self' blocks inline scripts, which is
-  # why astro.config.mjs keeps every script in its own file.
-  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io mailto:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+  # Fonts are self-hosted and the quote form posts to /api/quote.php on this
+  # host. The only third parties are the two analytics tools, loaded by
+  # src/scripts/analytics.ts: Google Analytics 4 (googletagmanager.com,
+  # google-analytics.com) and Microsoft Clarity (clarity.ms, c.bing.com), as
+  # listed in each vendor's CSP guide. script-src 'self' blocks inline
+  # scripts, which is why astro.config.mjs keeps every script in its own file.
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
 
   Header unset X-Powered-By
   Header unset Server
@@ -66,13 +68,14 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Strip www — the old site already did this; keep it. It comes before the
+  # HTTPS rule so http://www. reaches https:// on the bare host in one hop.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
   # Force HTTPS
   RewriteCond %{HTTPS} !=on
   RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
-
-  # Strip www — the old site already did this; keep it
-  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
   # /about-us/index.html and /about-us/ are the same page; keep one URL.
   # THE_REQUEST matches what the visitor asked for, not the internal lookup

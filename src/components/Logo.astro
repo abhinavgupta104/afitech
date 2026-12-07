@@ -24,6 +24,12 @@ export interface Props {
   variant?: 'header' | 'footer';
 }
 const { variant = 'header' } = Astro.props;
+
+/* Generated at the height it is shown (see the CSS below), with a 2x copy for
+   sharp screens. At the artwork's own 454 px, the 2x copy was an upscaled
+   908 px file, 65 KB to draw a logo 58 px tall. */
+const h = variant === 'header' ? 50 : 58;
+const w = Math.round((h * logoLight.width) / logoLight.height);
 ---
 
 <span class:list={['brand', `brand--${variant}`]}>
@@ -31,8 +37,8 @@ const { variant = 'header' } = Astro.props;
     class="brand__img"
     src={logoLight}
     alt={`${site.name} logo`}
-    width={454}
-    height={240}
+    width={w}
+    height={h}
     loading="eager"
     densities={[1, 2]}
   />

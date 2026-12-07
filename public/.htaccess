@@ -50,11 +50,11 @@
   Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
 
-  # The site loads fonts from Google and posts the form to an external
-  # endpoint. Widen connect-src/form-action if the form service changes.
-  # script-src 'self' blocks inline scripts, which is why astro.config.mjs
-  # keeps every script in its own file.
-  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io mailto:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+  # Fonts are self-hosted, so nothing loads from a third-party origin. The
+  # form posts to an external endpoint: widen connect-src/form-action if the
+  # form service changes. script-src 'self' blocks inline scripts, which is
+  # why astro.config.mjs keeps every script in its own file.
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io mailto:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
 
   Header unset X-Powered-By
   Header unset Server
@@ -74,12 +74,59 @@
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
+  # /about-us/index.html and /about-us/ are the same page; keep one URL.
+  # THE_REQUEST matches what the visitor asked for, not the internal lookup
+  # Apache makes for the directory index, so this cannot loop.
+  RewriteCond %{THE_REQUEST} ^[A-Z]+\s/(.*/)?index\.html[\s?]
+  RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+
   # Retire the WordPress surface. These paths no longer exist; 410 tells search
   # engines they are gone for good rather than temporarily missing.
-  RewriteRule ^(wp-admin|wp-includes|wp-content|wp-login\.php|xmlrpc\.php|readme\.html) - [G,L]
+  RewriteRule ^(wp-admin|wp-includes|wp-content|wp-json|wp-login\.php|xmlrpc\.php|readme\.html|author/|category/|tag/) - [G,L]
 
-  # The default WordPress post that was still published
-  RewriteRule ^hello-world/?$ / [R=301,L]
+  # Rank Math's sitemaps, which Search Console may still have on file. Point
+  # them at the new index rather than letting them 404.
+  RewriteRule ^(sitemap_index|sitemap|page-sitemap|post-sitemap|category-sitemap|author-sitemap|local-sitemap)\.xml$ /sitemap-index.xml [R=301,L]
+  RewriteRule ^wp-sitemap.*\.xml$ /sitemap-index.xml [R=301,L]
+
+  # RSS feeds WordPress published for the site and for every page
+  RewriteRule ^comments/feed/?$ / [R=301,L]
+  RewriteRule ^(.*/)?feed/?$ /$1 [R=301,L]
+
+  # WordPress shortlinks (/?p=89). Each id is the old page's own. The trailing
+  # "?" drops the query string from the target.
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=89(&|$)
+  RewriteRule ^$ /about-us/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=91(&|$)
+  RewriteRule ^$ /products/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=93(&|$)
+  RewriteRule ^$ /industries-we-serve/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=95(&|$)
+  RewriteRule ^$ /infrastructure-facilities/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=97(&|$)
+  RewriteRule ^$ /technicals/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=99(&|$)
+  RewriteRule ^$ /contact-us/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=118(&|$)
+  RewriteRule ^$ /get-quote/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=441(&|$)
+  RewriteRule ^$ /why-us/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=709(&|$)
+  RewriteRule ^$ /non-tactile-membrane-keypad/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=723(&|$)
+  RewriteRule ^$ /tactile-membrane-keypad/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=731(&|$)
+  RewriteRule ^$ /embossed-membrane-keypad/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=740(&|$)
+  RewriteRule ^$ /graphic-overlays/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=749(&|$)
+  RewriteRule ^$ /pcb-backed-keypad/? [R=301,L]
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id)=818(&|$)
+  RewriteRule ^$ /certificates/? [R=301,L]
+
+  # Default WordPress content that was still published, and the "Home" page
+  # WordPress also served at its own slug
+  RewriteRule ^(hello-world|sample-page|home)/?$ / [R=301,L]
 
   # Connectors and wire harnesses are no longer listed as a product
   RewriteRule ^connectors-wire-harness/?$ /products/ [R=301,L]

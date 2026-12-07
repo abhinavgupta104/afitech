@@ -9,12 +9,12 @@
  * The old versions carried ~100 words and no <h1>. These carry the full case
  * for the construction, how it is built, and what it is used for.
  */
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { products, getProduct } from '../data/products';
-import { site } from '../data/site';
+import { site, withBrand } from '../data/site';
 
 export function getStaticPaths() {
   return products.map((p) => ({ params: { product: p.slug } }));
@@ -27,41 +27,40 @@ const related = product.compareWith
   .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
 const path = `/${product.slug}/`;
+const url = new URL(path, site.url).href;
+const photo = await getImage({ src: product.image, format: 'png' });
 
+/* These are made to the customer's drawing and have no list price, so they
+   are marked up as a manufacturing service. As a Product they needed an Offer,
+   an Offer needs a price, and without one Google's Product report counts the
+   page as an invalid item ("Missing field 'price'"). The CNC parts, which do
+   carry a price, stay Products. */
 const extraSchema = [
   {
-    '@type': 'Product',
-    name: product.name,
-    description: product.summary,
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: `${product.name.replace(/ \/ Switch$/, '')} manufacturing`,
+    alternateName: product.name,
+    serviceType: product.name,
+    description: product.intro,
+    url,
+    image: new URL(photo.src, site.url).href,
+    provider: { '@id': `${site.url}/#organization` },
+    areaServed: { '@type': 'Country', name: 'India' },
     category: 'Membrane switches and control panel components',
-    brand: { '@type': 'Brand', name: site.name },
-    manufacturer: { '@id': `${site.url}/#organization` },
-    additionalProperty: product.keySpecs.map((s) => ({
-      '@type': 'PropertyValue',
-      name: s.label,
-      value: s.value,
-    })),
-    offers: {
-      '@type': 'Offer',
-      availability: 'https://schema.org/InStock',
-      priceSpecification: {
-        '@type': 'PriceSpecification',
-        description: 'Quoted against your drawing. Send a specification for a firm price.',
-      },
-      seller: { '@id': `${site.url}/#organization` },
-    },
+    mainEntityOfPage: { '@id': `${url}#webpage` },
   },
 ];
 ---
 
 <Base
-  title={`${product.name} | ${site.name}`}
+  title={withBrand(product.metaTitle)}
   description={product.metaDescription}
   path={path}
   crumbLabel={product.shortName}
   breadcrumbs={[{ label: 'Products', href: '/products/' }]}
   extraSchema={extraSchema}
-  ogType="product"
+  image={{ src: `/og/${product.slug}.jpg`, width: 1200, height: 630, alt: product.imageAlt }}
 >
   <PageHeader
     eyebrow="Product"

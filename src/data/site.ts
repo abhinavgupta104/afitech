@@ -60,6 +60,16 @@ export const site = {
     verifyUrl: 'https://www.uafaccreditation.org',
   },
 
+  /**
+   * Search engine ownership tokens. Paste the content="" value of the meta tag
+   * Google Search Console and Bing Webmaster Tools give you; an empty string
+   * emits nothing. DNS verification works too and needs nothing here.
+   */
+  verification: {
+    google: '',
+    bing: '',
+  },
+
   /** Headline figures. VERIFY all — carried over from the old counters. */
   stats: [
     { value: '1M+', label: 'Keypads delivered', note: 'Cumulative production to date' },
@@ -68,6 +78,24 @@ export const site = {
     { value: '20+', label: 'On the technical team', note: 'Design, tooling, printing and QC' },
   ],
 } as const;
+
+/**
+ * Page titles. Google cuts a title off at roughly 60 characters, so the brand
+ * is appended only when it still fits: a part number at the front of a cut-off
+ * title is worth more than the company name at the end of a whole one. Google
+ * shows the site name above the result anyway.
+ */
+const TITLE_MAX = 60;
+export function withBrand(core: string): string {
+  if (core.includes(site.name)) return core;
+  const branded = `${core} | ${site.name}`;
+  return branded.length <= TITLE_MAX ? branded : core;
+}
+
+const a = site.address;
+export const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  `${a.line1}, ${a.line2}, ${a.locality}, ${a.city} ${a.postalCode}, ${a.region}, India`
+)}`;
 
 export const nav = [
   { label: 'Products', href: '/products/' },

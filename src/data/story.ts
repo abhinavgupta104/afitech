@@ -18,7 +18,8 @@
  */
 
 export const opening = {
-  eyebrow: 'AFI Technologies · Kondhwa, Pune',
+  // Part of the homepage <h1>: keep the phrase people search for.
+  eyebrow: 'Membrane keypad manufacturer · Kondhwa, Pune',
   h1: 'The membrane keypad is the part everyone touches.',
   lede:
     'We have built roughly a million of them — for weighing terminals, dialysis pumps, crane load indicators and laboratory analysers. This is what is inside one, and why it usually outlives the machine around it.',

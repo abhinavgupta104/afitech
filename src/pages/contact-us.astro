@@ -8,7 +8,7 @@
  */
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
-import { site } from '../data/site';
+import { site, withBrand } from '../data/site';
 
 const a = site.address;
 const waText = encodeURIComponent(
@@ -20,8 +20,8 @@ const mapQuery = encodeURIComponent(
 ---
 
 <Base
-  title={`Contact Us | ${site.name}`}
-  description={`Contact AFI Technologies in Kondhwa, Pune. Call ${site.phone}, email ${site.email}, or message us on WhatsApp. Full address, opening hours and directions.`}
+  title={withBrand('Contact AFI Technologies, Kondhwa, Pune')}
+  description={`Contact AFI Technologies, membrane keypad manufacturer in Kondhwa, Pune. Call or WhatsApp ${site.phone}, or email us. Address, hours and directions.`}
   path="/contact-us/"
   crumbLabel="Contact"
 >

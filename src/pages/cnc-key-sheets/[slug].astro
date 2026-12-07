@@ -12,8 +12,8 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import CncCard from '../../components/CncCard.astro';
-import { cncParts, cncPhotos, cncTitle, inr, cncTrademarkNote } from '../../data/cnc-parts';
-import { site } from '../../data/site';
+import { cncParts, cncPhotos, cncTitle, cncMetaTitle, cncAltNumbers, cncAbout, cncBeforeOrder, inr, cncTrademarkNote } from '../../data/cnc-parts';
+import { site, withBrand } from '../../data/site';
 
 export function getStaticPaths() {
   return cncParts.map((p) => ({ params: { slug: p.slug } }));
@@ -24,6 +24,18 @@ const title = cncTitle(part);
 const photos = cncPhotos(part.slug);
 const full = await Promise.all(photos.map((src) => getImage({ src, width: Math.min(src.width, 1000), format: 'webp' })));
 const path = `/cnc-key-sheets/${part.slug}/`;
+const altNumbers = cncAltNumbers(part);
+const about = cncAbout(part);
+
+/* Share preview: the main photo. JPEG for photographs; the two PNG sources
+   keep PNG so a transparent edge does not turn black. */
+const shareW = Math.min(photos[0].width, 1200);
+const shareH = Math.round((photos[0].height * shareW) / photos[0].width);
+const share = await getImage({
+  src: photos[0],
+  width: shareW,
+  format: photos[0].format === 'png' ? 'png' : 'jpg',
+});
 
 const alt = (i: number) =>
   i === 0 ? `Replacement ${title} for ${part.system} machine controls` : `${title}, photo ${i + 1} of ${photos.length}`;
@@ -49,7 +61,9 @@ const extraSchema = [
   {
     '@type': 'Product',
     name: `${title} (replacement for ${part.system})`,
-    description: part.summary,
+    ...(altNumbers.length ? { alternateName: altNumbers.map((n) => `${n} ${part.kind}`) } : {}),
+    description: [part.summary, ...about].join(' '),
+    url: new URL(path, site.url).href,
     image: full.slice(0, 3).map((f) => new URL(f.src, site.url).href),
     category: 'CNC machine key sheets and overlays',
     brand: { '@type': 'Brand', name: site.name },
@@ -63,6 +77,9 @@ const extraSchema = [
       url: new URL(path, site.url).href,
       priceCurrency: 'INR',
       price: part.price,
+      itemCondition: 'https://schema.org/NewCondition',
+      // No availability: the page asks buyers to confirm stock, and Google
+      // does not accept MadeToOrder. Omitting it is a warning, not an error.
       eligibleQuantity: { '@type': 'QuantitativeValue', minValue: part.moq, unitText: 'piece' },
       seller: { '@id': `${site.url}/#organization` },
     },
@@ -71,13 +88,14 @@ const extraSchema = [
 ---
 
 <Base
-  title={`${part.partNumber ? `${part.partNumber} ` : ''}${part.partNumber ? part.kind : `${part.system} ${part.kind}`} – Replacement for ${part.system} | ${site.name}`}
+  title={withBrand(cncMetaTitle(part))}
   description={description}
   path={path}
   crumbLabel={part.partNumber ?? title}
   breadcrumbs={[{ label: 'Products', href: '/products/' }, { label: 'CNC key sheets', href: '/cnc-key-sheets/' }]}
   extraSchema={extraSchema}
   ogType="product"
+  image={{ src: share.src, width: shareW, height: shareH, alt: alt(0) }}
 >
   <PageHeader
     eyebrow={`Replacement for ${part.system}`}
@@ -115,6 +133,9 @@ const extraSchema = [
               <span class="mono">{part.system} {part.partNumber}</span>
             </p>
           )}
+          {altNumbers.length > 0 && (
+            <p class="buy__alt">Also written as <span class="mono">{altNumbers.join(', ')}</span></p>
+          )}
           <p class="buy__price">
             <span class="buy__amt">{part.priceFrom && <small>From </small>}{inr(part.price)}</span>
             <span class="buy__unit">per piece</span>
@@ -144,6 +165,21 @@ const extraSchema = [
         </div>
 
         <p class="tm">{cncTrademarkNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" aria-labelledby="about-h">
+    <div class="wrap about__grid">
+      <div>
+        <h2 class="about__title" id="about-h">About this {part.kind}</h2>
+        {about.map((t) => <p>{t}</p>)}
+      </div>
+      <div>
+        <h2 class="about__title">Before you order</h2>
+        <ul class="about__list">
+          {cncBeforeOrder(part).map((t) => <li>{t}</li>)}
+        </ul>
       </div>
     </div>
   </section>
@@ -242,6 +278,20 @@ const extraSchema = [
   .spec__list dd { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--ink); }
 
   .tm { font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  .buy__alt { margin: -6px 0 14px; font-size: 13.5px; color: var(--muted); }
+  .buy__alt .mono { font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+  /* ── about ── */
+  .about { background: var(--surface); border-top: 1px solid var(--line); }
+  .about__grid {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 60px); align-items: start;
+  }
+  .about__title { font-size: clamp(22px, 2.6vw, 28px); margin-bottom: 12px; }
+  .about p { max-width: 62ch; color: var(--ink-soft); }
+  .about p + p { margin-top: 12px; }
+  .about__list { margin: 0; padding-left: 1.1em; color: var(--ink-soft); display: grid; gap: 8px; }
+  @media (max-width: 900px) { .about__grid { grid-template-columns: 1fr; } }
 
   /* ── related ── */
   .rel { background: var(--surface-2); }

@@ -63,6 +63,59 @@ complete and static — the tall pinned sections collapse rather than becoming
 dead scroll space. The pinned sections also need 600px of height, so a phone in
 landscape gets the same stacked layout as one held upright.
 
+## Search
+
+What every page carries, all from `src/layouts/Base.astro`:
+
+- **Title** through `withBrand()` in `src/data/site.ts`: the search phrase
+  first, the brand appended only while the whole title fits in 60 characters.
+  Write titles as `withBrand('Tactile Membrane Keypad Manufacturer')`, never by
+  hand.
+- **Description** under 160 characters, written per page.
+- **Canonical URL**, robots directives (`max-image-preview:large`), and
+  `noindex` on the 404 page.
+- **Share image** (`og:image`): product pages use their card in `public/og/`,
+  CNC parts use their own main photo, everything else uses `default.jpg`.
+  Cards are drawn by `scripts/og-cards.mjs` with headless Chrome; rerun it
+  after changing a card's wording or adding a product (instructions in the
+  file). Keep each card under 300 KB, or WhatsApp shows no preview.
+- **Structured data**: Organization/LocalBusiness with logo, address, contact
+  point and ISO credential; WebSite; WebPage; BreadcrumbList. Product lines are
+  marked up as `Service` (made to drawing, no list price), CNC parts as
+  `Product` with a priced `Offer`.
+
+CNC part numbers are written as `A98L-0001-0298#T`, but search engines split
+at the `#`, so a search for `A98L-0001-0298T` would miss the page. Each part
+page also states the number without the `#`.
+
+`public/.htaccess` maps the old WordPress URLs that Google may still request
+(Rank Math sitemaps, `?p=` shortlinks, `/feed/`, `/author/`) to their new
+pages, and strips `index.html` from URLs.
+
+Fonts are self-hosted from `src/assets/fonts/` (see `src/styles/fonts.css`),
+so text never waits on a third-party origin.
+
+### For the site owner to do
+
+These cannot be done from the code:
+
+1. **Google Search Console.** Verify the domain (DNS is simplest, or paste the
+   meta-tag token into `site.verification.google`). Submit
+   `https://afitechnologies.co.in/sitemap-index.xml`, remove the old
+   `sitemap_index.xml` if it is still listed, and request indexing for the
+   homepage, `/products/` and `/cnc-key-sheets/`. Check the Page indexing
+   report after two to four weeks.
+2. **Bing Webmaster Tools.** Import the site from Search Console.
+3. **Google Business Profile.** The single biggest lever for "membrane keypad
+   manufacturer in Pune". Use the address and phone exactly as the site prints
+   them, link the website, add product photos.
+4. **Same name, address and phone everywhere**: IndiaMART, ExportersIndia,
+   JustDial, TradeIndia. Mismatches dilute local ranking.
+5. **A LinkedIn company page**, then update `site.social.linkedin`.
+6. **Optional, for CNC rich results:** a shipping and returns policy. Google
+   recommends both on a priced product and flags their absence as warnings
+   (not errors); once written, they can be added to the CNC `Offer` markup.
+
 ## Still needs the client to confirm
 
 Values marked `VERIFY` in `src/data/site.ts`:

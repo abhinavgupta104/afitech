@@ -11,7 +11,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { site } from '../data/site';
+import { site, withBrand } from '../data/site';
 import certImage from '../assets/products/iso-cert.png';
 
 const cert = site.certification;
@@ -47,7 +47,7 @@ const whatItMeans = [
 ---
 
 <Base
-  title={`Quality &amp; ISO 9001:2015 Certification | ${site.name}`}
+  title={withBrand('ISO 9001:2015 Quality Certification')}
   description={`AFI Technologies holds ISO 9001:2015 certificate ${cert.number}, covering the manufacture of membrane keypads, PCB keypads and graphic overlays.`}
   path="/certificates/"
   crumbLabel="Quality"

@@ -24,7 +24,9 @@ export interface Product {
   shortName: string;
   /** One line, used on cards and in the nav. */
   summary: string;
-  /** 150–160 chars. Written per page — the old site auto-generated junk here. */
+  /** <title> before the brand: the search phrase first, under ~40 chars. */
+  metaTitle: string;
+  /** Under 160 chars, or Google cuts it. Written per page — the old site auto-generated junk here. */
   metaDescription: string;
   image: ImageMetadata;
   imageAlt: string;
@@ -45,6 +47,7 @@ export interface Product {
 export const products: Product[] = [
   {
     slug: 'non-tactile-membrane-keypad',
+    metaTitle: 'Non-Tactile Membrane Keypad Manufacturer',
     name: 'Non-Tactile Membrane Keypad / Switch',
     shortName: 'Non-tactile keypad',
     summary:
@@ -113,12 +116,13 @@ export const products: Product[] = [
 
   {
     slug: 'tactile-membrane-keypad',
+    metaTitle: 'Tactile Membrane Keypad Manufacturer',
     name: 'Tactile Membrane Keypad / Switch',
     shortName: 'Tactile keypad',
     summary:
       'A stainless steel dome under each key gives a positive, audible snap the operator can feel through gloves.',
     metaDescription:
-      'Tactile membrane keypads with stainless steel domes, manufactured in Pune. Positive snap feedback, 250–400 g actuation, 1 million+ cycles. ISO 9001:2015 certified.',
+      'Tactile membrane keypads with stainless steel domes, made in Pune. Positive snap feedback, 250–400 g actuation, 1 million+ cycles. ISO 9001:2015 certified.',
     image: tactile,
     imageAlt:
       'Tactile membrane keypad with embossed keys and a printed legend on a black polyester overlay',
@@ -182,12 +186,13 @@ export const products: Product[] = [
 
   {
     slug: 'embossed-membrane-keypad',
+    metaTitle: 'Embossed Membrane Keypad Manufacturer',
     name: 'Embossed Membrane Keypad',
     shortName: 'Embossed keypad',
     summary:
       'Keys raised out of the overlay itself — the operator finds them by touch, without a metal dome in the stack.',
     metaDescription:
-      'Embossed membrane keypads manufactured in Pune. Pillow and rim embossing raises each key from the polyester overlay for tactile location. ISO 9001:2015 certified.',
+      'Embossed membrane keypads made in Pune. Pillow and rim embossing raises each key out of the polyester overlay, so operators find it by touch. ISO 9001:2015.',
     image: embossed,
     imageAlt:
       'Embossed membrane keypad with raised pillow keys and colour-coded legends on a blue overlay',
@@ -249,12 +254,13 @@ export const products: Product[] = [
 
   {
     slug: 'graphic-overlays',
+    metaTitle: 'Graphic Overlay Manufacturer in Pune',
     name: 'Graphic Overlays',
     shortName: 'Graphic overlay',
     summary:
       'The printed front face of the panel — your branding, legends and windows, supplied as a part in its own right.',
     metaDescription:
-      'Custom graphic overlays and front panel decals manufactured in Pune. Sub-surface printed polyester and polycarbonate, hardcoat finishes, display windows. ISO 9001:2015.',
+      'Custom graphic overlays and front panel decals made in Pune. Sub-surface printed polyester or polycarbonate, hardcoat finishes, display windows. ISO 9001:2015.',
     image: graphicOverlay,
     imageAlt:
       'Graphic overlay for an industrial controller, printed with legends, indicator windows and a product logo',
@@ -315,12 +321,13 @@ export const products: Product[] = [
 
   {
     slug: 'pcb-backed-keypad',
+    metaTitle: 'PCB-Backed Membrane Keypad Manufacturer',
     name: 'PCB-Backed Keypad',
     shortName: 'PCB-backed keypad',
     summary:
       'A membrane front face built directly onto a rigid printed circuit board, carrying components as well as switches.',
     metaDescription:
-      'PCB-backed membrane keypads manufactured in Pune. Rigid FR4 construction with SMD components, LEDs and connectors integrated behind the overlay. ISO 9001:2015 certified.',
+      'PCB-backed membrane keypads made in Pune. Rigid FR4 boards with SMD components, LEDs and connectors built in behind the overlay. ISO 9001:2015 certified.',
     image: pcbBacked,
     imageAlt:
       'PCB-backed keypad assembly showing the rigid circuit board beneath a printed membrane front face',

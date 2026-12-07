@@ -10,7 +10,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { site } from '../data/site';
+import { site, withBrand } from '../data/site';
 
 const reasons = [
   {
@@ -52,8 +52,8 @@ const reasons = [
 ---
 
 <Base
-  title={`Why Choose AFI Technologies | ${site.name}`}
-  description="Seven reasons equipment builders specify AFI Technologies for membrane keypads: durability, bespoke design, in-house manufacturing, fast revisions, end-to-end scope and an audited ISO 9001:2015 quality system."
+  title={withBrand('Why Choose AFI Technologies for Membrane Keypads')}
+  description="Why equipment makers choose AFI Technologies for membrane keypads: durability, custom design, in-house production, fast revisions and ISO 9001:2015 quality."
   path="/why-us/"
   crumbLabel="Why us"
   breadcrumbs={[{ label: 'About', href: '/about-us/' }]}

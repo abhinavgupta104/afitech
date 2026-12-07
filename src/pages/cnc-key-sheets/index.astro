@@ -11,7 +11,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import CncCard from '../../components/CncCard.astro';
 import { cncParts, cncGroups, cncTitle, inr, cncTrademarkNote } from '../../data/cnc-parts';
-import { site } from '../../data/site';
+import { site, withBrand } from '../../data/site';
 
 const groups = cncGroups.map((g) => ({ ...g, parts: cncParts.filter((p) => p.group === g.id) }));
 const low = Math.min(...cncParts.map((p) => p.price));
@@ -37,12 +37,13 @@ const extraSchema = [
 ---
 
 <Base
-  title={`CNC Key Sheets & Overlays for FANUC, Doosan, Hwacheon | ${site.name}`}
-  description={`Replacement membrane key sheets, soft keys and panel overlays for FANUC, Doosan and Hwacheon CNC machines. ${cncParts.length} parts listed by part number, ${inr(low)}–${inr(high)} per piece.`}
+  title={withBrand('FANUC Key Sheets & CNC Panel Overlays')}
+  description={`Replacement key sheets, soft keys and panel overlays for FANUC, Doosan and Hwacheon CNC machines. ${cncParts.length} parts by part number, ${inr(low)}–${inr(high)} each.`}
   path="/cnc-key-sheets/"
   crumbLabel="CNC key sheets"
   breadcrumbs={[{ label: 'Products', href: '/products/' }]}
   extraSchema={extraSchema}
+  image={{ src: '/og/cnc-key-sheets.jpg', width: 1200, height: 630, alt: 'Replacement FANUC MDI key sheet with alphanumeric and function keys' }}
 >
   <PageHeader
     eyebrow="Replacement parts"

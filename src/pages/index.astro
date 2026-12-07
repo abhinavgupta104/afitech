@@ -60,7 +60,7 @@ const n = stack.layers.length;
 
 const title = 'Membrane Keypad Manufacturer in Pune | AFI Technologies';
 const description =
-  'ISO 9001:2015 certified manufacturer of custom membrane keypads, graphic overlays and PCB-backed switch panels in Pune, India. See what is inside one, then send us a drawing.';
+  'ISO 9001:2015 certified membrane keypad and membrane switch manufacturer in Pune. Tactile and non-tactile keypads, graphic overlays and PCB-backed panels.';
 ---
 
 <Base title={title} description={description} path="/">
@@ -71,8 +71,14 @@ const description =
     <div class="open__field" aria-hidden="true"></div>
     <div class="wrap open__grid">
       <div class="open__copy">
-        <p class="eyebrow">{opening.eyebrow}</p>
-        <h1 class="open__h1">{opening.h1}</h1>
+        {/* One heading, two lines: the kicker carries the search phrase
+            ("membrane keypad manufacturer", "Pune"), the display line
+            carries the story. Styled exactly as the eyebrow and the h1
+            were when they were separate elements. */}
+        <h1 class="open__title">
+          <span class="eyebrow open__kicker">{opening.eyebrow}</span>
+          <span class="open__h1">{opening.h1}</span>
+        </h1>
         <p class="open__lede">{opening.lede}</p>
 
         <div class="open__actions">
@@ -437,7 +443,9 @@ const description =
     align-items: center;
     min-height: min(70svh, 620px);
   }
+  .open__kicker { display: block; line-height: 1.6; }
   .open__h1 {
+    display: block;
     font-size: var(--d1);
     font-weight: 700;
     letter-spacing: -0.032em;

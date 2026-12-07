@@ -2,12 +2,12 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import QuoteForm from '../components/QuoteForm.astro';
-import { site } from '../data/site';
+import { site, withBrand } from '../data/site';
 ---
 
 <Base
-  title={`Request a Quote | ${site.name}`}
-  description="Request a quote for a custom membrane keypad, graphic overlay or PCB-backed panel. Send your drawing, key count and quantity — most enquiries answered within one working day."
+  title={withBrand('Request a Membrane Keypad Quote')}
+  description="Get a quote for a custom membrane keypad, graphic overlay or PCB-backed panel. Send your drawing, key count and quantity; most replies within one working day."
   path="/get-quote/"
   crumbLabel="Request a quote"
 >

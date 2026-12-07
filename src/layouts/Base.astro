@@ -8,13 +8,30 @@
  *     descriptions like "CERTIFICATIONS" and a bare YouTube URL)
  *   - Organization + LocalBusiness structured data instead of marking the
  *     homepage up as an Article written by "admin"
- *   - fonts self-hosted through Astro's font pipeline would be better still;
- *     until then they are preconnected and display-swapped
+ *   - fonts self-hosted, so no text waits on a third-party origin
+ *   - a share image, robots directives and a WebPage node on every page
  */
-import { site } from '../data/site';
+import { site, mapUrl } from '../data/site';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+
+/* Fonts are self-hosted: see src/styles/fonts.css. Body text (400) and
+   display headings (700) are preloaded so they arrive with the stylesheet
+   rather than after it. Chosen by measurement: on mobile Lighthouse this pair
+   gave a lower LCP than 400 + 600, all three or none. */
+import '../styles/fonts.css';
+import bodyFont from '../assets/fonts/barlow-400-latin.woff2?url';
+import headFont from '../assets/fonts/barlow-condensed-700-latin.woff2?url';
+
 import '../styles/global.css';
+
+export interface ShareImage {
+  /** Absolute URL, or a path from the site root. */
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
 
 export interface Props {
   title: string;
@@ -28,7 +45,20 @@ export interface Props {
   /** Label for the current page in the breadcrumb trail; defaults to `title`. */
   crumbLabel?: string;
   ogType?: string;
+  /** Preview image for links shared on WhatsApp, LinkedIn and the rest. */
+  image?: ShareImage;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
+
+/* The default share card, a 1200 × 630 JPEG in public/og/ (scripts/og-cards.mjs). Every page that has
+   no photograph of its own uses it. */
+const defaultImage: ShareImage = {
+  src: '/og/default.jpg',
+  width: 1200,
+  height: 630,
+  alt: `${site.name}: membrane keypad manufacturer in Pune, ISO 9001:2015 certified`,
+};
 
 const {
   title,
@@ -38,29 +68,36 @@ const {
   extraSchema = [],
   crumbLabel,
   ogType = 'website',
+  image = defaultImage,
+  noindex = false,
 } = Astro.props;
 
-const canonical = new URL(path, site.url).href;
+const abs = (u: string) => new URL(u, site.url).href;
+const canonical = abs(path);
+const shareImage = { ...image, src: abs(image.src) };
+const org = { '@id': `${site.url}/#organization` };
 
 const addr = site.address;
 
 /* The old site published no BreadcrumbList at all. Built from the trail the
-   page declares, so it can never drift from the visible breadcrumb. */
+   page declares, so it can never drift from the visible breadcrumb. The
+   homepage has no trail: a one-step "Home > Home" list is noise. */
 const trail = [
   { label: 'Home', href: '/' },
   ...breadcrumbs,
   { label: crumbLabel ?? title, href: path },
 ];
 const breadcrumbSchema =
-  trail.length > 1
+  path !== '/' && !noindex
     ? [
         {
           '@type': 'BreadcrumbList',
+          '@id': `${canonical}#breadcrumb`,
           itemListElement: trail.map((c, i) => ({
             '@type': 'ListItem',
             position: i + 1,
             name: c.label,
-            item: new URL(c.href, site.url).href,
+            item: abs(c.href),
           })),
         },
       ]
@@ -70,10 +107,24 @@ const schema = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': ['Organization', 'LocalBusiness', 'Manufacturer'],
-      '@id': `${site.url}/#organization`,
+      // LocalBusiness is already a kind of Organization. There is no
+      // "Manufacturer" type in schema.org; the old markup used one, which
+      // validators reject.
+      '@type': ['Organization', 'LocalBusiness'],
+      '@id': org['@id'],
       name: site.name,
-      url: site.url,
+      legalName: site.legalName,
+      url: `${site.url}/`,
+      logo: {
+        '@type': 'ImageObject',
+        '@id': `${site.url}/#logo`,
+        url: abs('/logo.png'),
+        contentUrl: abs('/logo.png'),
+        width: 512,
+        height: 512,
+        caption: site.name,
+      },
+      image: { '@id': `${site.url}/#logo` },
       description: site.tagline,
       telephone: site.phone,
       email: site.email,
@@ -86,7 +137,25 @@ const schema = {
         postalCode: addr.postalCode,
         addressCountry: addr.country,
       },
+      hasMap: mapUrl,
+      areaServed: { '@type': 'Country', name: 'India' },
       openingHours: 'Mo-Sa 09:30-18:30',
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        telephone: site.phone,
+        email: site.email,
+        areaServed: 'IN',
+      },
+      knowsAbout: [
+        'Membrane keypads',
+        'Membrane switches',
+        'Tactile membrane keypads',
+        'Graphic overlays',
+        'PCB-backed keypads',
+        'CNC machine key sheets',
+        'Screen printing',
+      ],
       sameAs: [site.social.youtube, site.social.linkedin],
       hasCredential: {
         '@type': 'EducationalOccupationalCredential',
@@ -101,10 +170,22 @@ const schema = {
     {
       '@type': 'WebSite',
       '@id': `${site.url}/#website`,
-      url: site.url,
+      url: `${site.url}/`,
       name: site.name,
-      publisher: { '@id': `${site.url}/#organization` },
+      publisher: org,
       inLanguage: 'en-IN',
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      isPartOf: { '@id': `${site.url}/#website` },
+      about: org,
+      inLanguage: 'en-IN',
+      primaryImageOfPage: { '@type': 'ImageObject', url: shareImage.src },
+      ...(breadcrumbSchema.length ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}),
     },
     ...breadcrumbSchema,
     ...extraSchema,
@@ -119,27 +200,37 @@ const schema = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex
+      ? <meta name="robots" content="noindex, follow" />
+      : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {site.verification.google && <meta name="google-site-verification" content={site.verification.google} />}
+    {site.verification.bing && <meta name="msvalidate.01" content={site.verification.bing} />}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content={shareImage.src} />
+    <meta property="og:image:secure_url" content={shareImage.src} />
+    <meta property="og:image:width" content={String(shareImage.width)} />
+    <meta property="og:image:height" content={String(shareImage.height)} />
+    <meta property="og:image:alt" content={shareImage.alt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage.src} />
+    <meta name="twitter:image:alt" content={shareImage.alt} />
 
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/favicon.png" sizes="180x180" type="image/png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <meta name="theme-color" content="#141414" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
-    />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headFont} as="font" type="font/woff2" crossorigin />
 
     <script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />
   </head>

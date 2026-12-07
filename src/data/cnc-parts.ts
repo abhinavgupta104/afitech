@@ -470,5 +470,140 @@ export const cncTitle = (p: CncPart) => (p.partNumber ? `${p.partNumber} ${p.kin
 
 export const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
+/* ── search ──────────────────────────────────────────────────────────────
+   Each part page is found by its part number, so the number leads the title.
+   Search engines split "A98L-0001-0298#T" at the "#", which means a search
+   for "A98L-0001-0298T", the way the number is often typed, does not match
+   it. The page states that spelling too. */
+
+const titleCase = (s: string) => s.replace(/(^|[\s-])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+
+/** <title> before the brand. "A98L-0001-0298#T MDI Key Sheet for FANUC". */
+export const cncMetaTitle = (p: CncPart) =>
+  p.partNumber ? `${p.partNumber} ${titleCase(p.kind)} for ${p.system}` : `Replacement ${p.system} ${titleCase(p.kind)}`;
+
+/** Other ways the part number is written. */
+export const cncAltNumbers = (p: CncPart): string[] =>
+  p.partNumber?.includes('#') ? [p.partNumber.replace('#', '')] : [];
+
+const spec = (p: CncPart, label: string) => p.specs.find((s) => s.label === label)?.value;
+const lc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/** What the construction is, and what that means under the finger. */
+const constructionPhrase: Record<string, [string, string?]> = {
+  Tactile: ['a tactile membrane', 'each key gives a positive click under the finger'],
+  'Embossed, tactile': ['an embossed, tactile membrane', 'the keys are raised out of the overlay and click when pressed'],
+  'Metal dome, tactile': ['a metal-dome tactile membrane', 'a stainless dome under each key gives a sharp click'],
+  'Flexible circuit, non-tactile': ['a non-tactile flexible circuit'],
+  'Graphic overlay': ['a printed graphic overlay'],
+};
+const machinePhrase: Record<string, string> = {
+  CNC: 'CNC machines',
+  'CNC and VMC': 'CNC machines and VMCs',
+  VMC: 'vertical machining centres (VMCs)',
+  'CNC turning centre': 'CNC turning centres',
+  'CNC turning and VMC': 'CNC turning centres and VMCs',
+};
+
+/**
+ * A few sentences describing the part, written only from its listed specs.
+ * Every part page shares its header, footer and buying notes, so this is the
+ * text that tells one page apart from the next.
+ */
+export function cncAbout(p: CncPart): string[] {
+  const out: string[] = [];
+  const machine = spec(p, 'Machine');
+  const machines = machine ? (machinePhrase[machine] ?? machine) : null;
+  const axes = spec(p, 'Axes');
+
+  out.push(
+    p.partNumber
+      ? `A replacement for ${p.system} part ${p.partNumber}${
+          axes || machines ? `, for ${[axes && `${axes} controls`, machines].filter(Boolean).join(' on ')}` : ''
+        }. ${p.summary}`
+      : `A replacement ${p.kind} for ${p.system} ${machines ?? 'machines'}${axes ? ` with ${axes} controls` : ''}. ${p.summary}`
+  );
+
+  const build: string[] = [];
+  const construction = spec(p, 'Construction');
+  const material = spec(p, 'Overlay material');
+  if (construction) {
+    const [noun, feel] = constructionPhrase[construction] ?? [`a ${lc(construction)} part`];
+    const what =
+      construction === 'Graphic overlay'
+        ? `a printed ${material ? `${lc(material)} ` : ''}graphic overlay`
+        : `${noun}${material ? ` with a ${lc(material)} overlay` : ''}`;
+    build.push(`It is ${what}${feel ? `: ${feel}` : ''}.`);
+  }
+  const keys = spec(p, 'Keys');
+  const size = spec(p, 'Size');
+  const thick = spec(p, 'Thickness') ?? spec(p, 'Sheet thickness');
+  const keyText = keys?.match(/^(\d+)(?:, (.+))?$/);
+  const shape = [
+    keyText && `has ${keyText[1]} ${keyText[2] ? `${keyText[2]} ` : ''}keys`,
+    size && `measures ${size}`,
+    thick && `is ${thick} thick`,
+  ].filter(Boolean) as string[];
+  if (shape.length) build.push(`The sheet ${list(shape)}.`);
+
+  const fit: string[] = [];
+  const mounting = spec(p, 'Mounting');
+  if (mounting) {
+    fit.push(
+      lc(mounting)
+        .replace(/^panel mount/, 'panel mounted')
+        .replace(', 3M adhesive', ' on 3M adhesive')
+        .replace(/^3M adhesive backed$/, 'backed with 3M adhesive')
+    );
+  }
+  const adhesive = spec(p, 'Adhesive');
+  if (adhesive) fit.push(`laid on ${adhesive} adhesive`);
+  const printing = spec(p, 'Printing');
+  if (printing) fit.push(lc(printing).replace(', matte finish', ' with a matte finish'));
+  const sealing = spec(p, 'Sealing');
+  if (sealing) fit.push(`sealed to ${sealing}`);
+  const temp = spec(p, 'Operating temperature');
+  if (temp) fit.push(`rated for ${lc(temp)}`);
+  if (fit.length) build.push(`It is ${list(fit)}.`);
+
+  // One sentence each: ratings such as "5 V DC, 100 mA" carry their own comma.
+  const force = spec(p, 'Actuation force');
+  if (force) build.push(`Keys actuate at ${force}.`);
+  const rating = spec(p, 'Rating');
+  if (rating) build.push(`The circuit is rated ${rating}.`);
+  const connector = spec(p, 'Connector');
+  if (connector) build.push(`It connects through ${connector === 'FFC' ? 'an FFC' : `a ${lc(connector)}`} connector.`);
+  const life = spec(p, 'Rated life');
+  if (life) build.push(`Rated life is ${life}.`);
+  if (build.length) out.push(build.join(' '));
+
+  out.push(
+    `Listed at ${p.priceFrom ? 'from ' : ''}${inr(p.price)} per piece, with a minimum order of ${p.moq} pieces, and supplied from Pune.`
+  );
+  return out;
+}
+
+/** What to check or send before ordering, by kind of part. */
+export function cncBeforeOrder(p: CncPart): string[] {
+  const tips: Record<CncGroup, string[]> = {
+    'key-sheet': [
+      p.partNumber
+        ? `Check the number on your old sheet against ${p.partNumber}.`
+        : 'Compare your old sheet with the photos above, key by key.',
+      'If the number or legends are worn off, send a photo of the whole panel. The key layout is usually enough to identify the sheet.',
+      'Tell us the machine model and the control series.',
+    ],
+    'soft-key': [
+      'Count the keys in the strip and note whether the original clicks when pressed.',
+      'Send a photo of the strip in place below the display, with the machine model.',
+    ],
+    overlay: [
+      `${p.system} panels are not listed by part number here. Send a photo of the panel and the machine model, so the layout can be confirmed before you order.`,
+    ],
+  };
+  return [...tips[p.group], `Give the quantity you need: the minimum order is ${p.moq} pieces. Ask for the current lead time when you enquire.`];
+}
+
 export const cncTrademarkNote =
   'FANUC, Doosan and Hwacheon are trademarks of their respective owners. AFI Technologies is not affiliated with or endorsed by them. These are replacement parts made in India; manufacturer part numbers are given only to identify the panel each part fits.';

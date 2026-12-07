@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { catalogue } from '../data/products';
-import { site } from '../data/site';
+import { withBrand } from '../data/site';
 import { cncParts, cncPhotos } from '../data/cnc-parts';
 
 /** One of each kind, so the strip reads as a range rather than four similar sheets. */
@@ -22,13 +22,14 @@ const comparison = [
 ---
 
 <Base
-  title={`Products | ${site.name}`}
-  description="Membrane keypads, graphic overlays, PCB-backed switch panels and embossed keypads, manufactured to your drawing in Pune. Compare constructions and specifications."
+  title={withBrand('Membrane Keypads, Overlays & PCB Keypads')}
+  description="Tactile and non-tactile membrane keypads, graphic overlays, PCB-backed panels and CNC key sheets, made to your drawing in Pune. Compare constructions and specs."
   path="/products/"
+  crumbLabel="Products"
 >
   <PageHeader
     eyebrow="What we manufacture"
-    title="Products"
+    title="Membrane keypads and overlays"
     lede="Five constructions. Which one you need depends on what the operator has to feel, what has to sit inside the panel, and what the environment will do to it."
   />
 

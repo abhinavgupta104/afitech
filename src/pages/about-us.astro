@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { site } from '../data/site';
+import { site, withBrand } from '../data/site';
 
 const cert = site.certification;
 
@@ -31,8 +31,8 @@ const values = [
 ---
 
 <Base
-  title={`About AFI Technologies | ${site.name}`}
-  description={`AFI Technologies has manufactured membrane keypads, graphic overlays and PCB-backed control panels in Kondhwa, Pune for ${site.yearsExperience} years. ISO 9001:2015 certified, certificate ${cert.number}.`}
+  title={withBrand('About AFI Technologies: Membrane Keypad Maker, Pune')}
+  description={`AFI Technologies has made membrane keypads, graphic overlays and PCB-backed panels in Kondhwa, Pune for ${site.yearsExperience}+ years. ISO 9001:2015 certified.`}
   path="/about-us/"
   crumbLabel="About"
 >

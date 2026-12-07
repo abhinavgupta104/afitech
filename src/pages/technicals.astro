@@ -11,7 +11,7 @@ import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { specGroups, switchOptions, connectorSystems, rfqChecklist } from '../data/specs';
-import { site } from '../data/site';
+import { withBrand } from '../data/site';
 
 const faq = [
   {
@@ -41,15 +41,15 @@ const extraSchema = [
 ---
 
 <Base
-  title={`Technical Specifications | ${site.name}`}
-  description="Membrane keypad specifications: operating voltage, contact resistance, actuation forces, temperature range, LED ratings, connector systems and materials. Published, not hidden behind a form."
+  title={withBrand('Membrane Keypad Technical Specifications')}
+  description="Membrane keypad specifications: operating voltage, contact resistance, actuation force, temperature range, LED ratings, connectors and materials, all published."
   path="/technicals/"
   crumbLabel="Technical"
   extraSchema={extraSchema}
 >
   <PageHeader
     eyebrow="Engineering"
-    title="Technical specifications"
+    title="Membrane keypad specifications"
     lede="Everything you need to check a construction against your specification before you spend time on an enquiry. If a figure you need is missing, ask and we will publish it."
   />
 

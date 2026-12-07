@@ -16,7 +16,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { site } from '../data/site';
+import { site, withBrand } from '../data/site';
 import processFlow from '../assets/products/process-flow.png';
 
 const stages = [
@@ -58,15 +58,15 @@ const capacityFacts: { label: string; value: string }[] = [];
 ---
 
 <Base
-  title={`Manufacturing Facility | ${site.name}`}
-  description="Inside AFI Technologies' membrane keypad manufacturing in Kondhwa, Pune: screen printing, circuit printing, embossing, die-cutting, dome placement, lamination and electrical test, all in-house."
+  title={withBrand('Keypad Manufacturing Facility in Pune')}
+  description="Inside our membrane keypad factory in Kondhwa, Pune: screen and circuit printing, embossing, die-cutting, dome placement, lamination and testing, all in-house."
   path="/infrastructure-facilities/"
   crumbLabel="Facility"
   breadcrumbs={[{ label: 'About', href: '/about-us/' }]}
 >
   <PageHeader
     eyebrow="Manufacturing"
-    title="Our facility"
+    title="Our manufacturing facility in Pune"
     lede="Printing, tooling, forming, assembly and inspection all happen in one building in Kondhwa. That is what keeps revisions cheap and lead times short."
     breadcrumbs={[{ label: 'About', href: '/about-us/' }]}
   />

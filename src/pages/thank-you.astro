@@ -1,0 +1,38 @@
+---
+/**
+ * Where public/api/quote.php sends a browser that posted the quote form
+ * without JavaScript. With JavaScript the form confirms in place instead.
+ * Kept out of search results and the sitemap (astro.config.mjs).
+ */
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base
+  title={`Enquiry sent | ${site.name}`}
+  description="Your enquiry has reached AFI Technologies. We reply to most enquiries within one working day."
+  path="/thank-you/"
+  crumbLabel="Enquiry sent"
+  noindex
+>
+  <section class="ty">
+    <div class="wrap">
+      <p class="eyebrow">Enquiry sent</p>
+      <h1 class="ty__title">Thank you. Your enquiry has reached us.</h1>
+      <p class="lede">
+        We reply to most enquiries within one working day, from {site.email}. If it is urgent, call
+        <a href={`tel:${site.phoneHref}`}>{site.phone}</a>.
+      </p>
+      <div class="ty__actions">
+        <a class="btn btn--primary" href="/products/">Browse our products</a>
+        <a class="btn btn--ghost" href="/technicals/">Technical specifications</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ty { background: var(--surface); }
+  .ty__title { font-size: clamp(30px, 4.6vw, 48px); margin-top: 12px; }
+  .ty__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+</style>

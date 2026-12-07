@@ -5,7 +5,8 @@ membrane keypad manufacturer in Kondhwa, Pune.
 
 Static site built with Astro. The homepage's scroll choreography is pure CSS
 scroll-driven animation; the only scripts on the site are the mobile navigation
-toggle and the quote form's validation.
+toggle, the quote form, and analytics behind a cookie choice. One PHP file on
+the host receives the quote form.
 
 ## Running it
 
@@ -26,11 +27,14 @@ src/
     specs.ts       technical specifications
     industries.ts  sectors served
     story.ts       the homepage narrative
-  components/      header, footer, logo, CTA, and the drawn SVG artwork
+  components/      header, footer, logo, CTA, cookie banner, the drawn SVG artwork
   layouts/Base.astro
   pages/           one file per route
+  scripts/
+    analytics.ts   Google Analytics 4 and Microsoft Clarity, behind the cookie choice
 public/
   .htaccess        cache + security headers, applied by Hostinger; Vercel ignores it
+  api/quote.php    receives the quote form and emails it (needs PHP: Hostinger)
 ```
 
 Three rules worth keeping:
@@ -95,6 +99,46 @@ pages, and strips `index.html` from URLs.
 Fonts are self-hosted from `src/assets/fonts/` (see `src/styles/fonts.css`),
 so text never waits on a third-party origin.
 
+## Enquiries and measurement
+
+**The quote form** (`src/components/QuoteForm.astro`) posts to
+`public/api/quote.php` on the same host. The script emails the enquiry, with
+up to five drawings (10 MB in all) attached, to `afitechnologies1@gmail.com`
+from `noreply@afitechnologies.co.in`, with Reply-To set to the visitor, so
+replying in Gmail answers the customer. Hostinger allows 100 such emails a
+day. A private copy of each enquiry is kept in `quote-inbox/` beside
+`public_html` (not downloadable) and deleted after 180 days; if an email ever
+goes missing, it is there, under the reference the visitor was shown. Spam is
+filtered by a hidden field and a limit of ten posts an hour per connection.
+Without JavaScript the browser posts normally and lands on `/thank-you/`.
+
+The domain's mail (MX) still points at the old host, so any
+`@afitechnologies.co.in` mailboxes live there, not on Hostinger; the form
+needs none. Do not move MX without checking what is on the old host first. If
+an enquiry email lands in spam, mark it "Not spam" once in Gmail.
+
+**Analytics** (`src/scripts/analytics.ts`), both on the business's Google
+account:
+
+- Google Analytics 4, measurement ID `G-KG2BJ7RG7B`: data kept 14 months,
+  linked to Search Console. It counts four lead actions: `generate_lead` (quote
+  form sent), `click_to_call`, `whatsapp_click` and `email_click`, each with
+  where the link sat (`header`, `footer`, `page`).
+- Microsoft Clarity, project `zpe57f8lxp`: session replays and heatmaps. It
+  masks what visitors type.
+
+The cookie banner (`src/components/ConsentBanner.astro`) follows Google
+Consent Mode v2: analytics starts denied for visitors from the EEA, the UK and
+Switzerland and allowed elsewhere; anyone can decline, and "Cookie settings"
+in the footer reopens it. Tags load only on `afitechnologies.co.in`, never on
+localhost or previews. `/privacy-policy/` describes all of this: change it
+when the code changes.
+
+**IndexNow**: `public/e6eeea48e8b59d6c1bb5f4267f1951a2.txt` is the site's
+key. After publishing new or changed pages, submit their URLs to
+`https://api.indexnow.org/indexnow` with that key, and Bing (and the other
+IndexNow engines) re-crawl them within hours.
+
 ### For the site owner to do
 
 These cannot be done from the code:
@@ -104,7 +148,10 @@ These cannot be done from the code:
    account that manages the Business Profile; `sitemap-index.xml` submitted
    (read successfully, 47 pages); indexing requested for the main pages. Still
    to do: check the Page indexing report after two to four weeks.
-2. **Bing Webmaster Tools.** Import the site from Search Console.
+2. **Bing Webmaster Tools.** Done 7 Dec 2026: imported from Search Console
+   under the business account, sitemap submitted, homepage live-tested
+   (Bingbot fetches it fine) and submitted. Check Search Performance and
+   AI Performance (how often Copilot and Bing answers cite the site) monthly.
 3. **Google Business Profile.** The single biggest lever for "membrane keypad
    manufacturer in Pune". Managed from the business's own Google account. On 7
    Dec 2026 the wrong categories (software, telecoms) were replaced, the

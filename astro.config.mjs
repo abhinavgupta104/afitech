@@ -8,7 +8,8 @@ export default defineConfig({
   // every existing inbound link and ranking survives the migration untouched.
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
-  integrations: [sitemap({ lastmod: new Date() })],
+  // /thank-you/ is noindex: it is only where the quote form lands without JS.
+  integrations: [sitemap({ lastmod: new Date(), filter: (page) => !page.endsWith('/thank-you/') })],
   image: { responsiveStyles: true },
   compressHTML: true,
   vite: {

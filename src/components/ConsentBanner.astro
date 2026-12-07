@@ -1,0 +1,90 @@
+---
+/**
+ * Cookie choice, shown until the visitor answers and again from the footer's
+ * "Cookie settings" button. The logic, and what each answer does, lives in
+ * src/scripts/analytics.ts.
+ *
+ * It sits over the bottom of the page rather than pushing it, so it never
+ * shifts the layout (CLS), and it is not a modal: the page stays usable.
+ * Without JavaScript it stays hidden, and neither tool can run anyway.
+ */
+---
+
+<div class="consent" id="consent" role="region" aria-label="Cookie choice" hidden>
+  <div class="consent__inner">
+    <p class="consent__text">
+      We use cookies from Google Analytics and Microsoft Clarity to count visits and see
+      which pages help buyers. No advertising cookies.
+      <a href="/privacy-policy/#cookies">Privacy policy</a>
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--primary consent__btn" data-consent="granted">Accept</button>
+      <button type="button" class="btn btn--on-dark consent__btn" data-consent="denied">Decline</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .consent {
+    position: fixed;
+    inset: auto 12px 12px 12px;
+    z-index: 60;              /* above the sticky header (50) */
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .consent[hidden] { display: none; }
+  .consent__inner {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px 24px;
+    max-width: 920px;
+    padding: 16px 20px;
+    background: var(--ink);
+    color: #D1D1D1;           /* 9.6:1 on --ink */
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .45);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .consent__text a { color: var(--accent); }
+  .consent__text a:hover { color: #fff; }
+  .consent__actions { display: flex; gap: 10px; flex: none; }
+  .consent__btn { min-height: 44px; padding: 10px 20px; font-size: 15px; }
+
+  @media (max-width: 640px) {
+    .consent { inset: auto 8px 8px 8px; }
+    .consent__inner { flex-direction: column; align-items: stretch; padding: 14px 16px; }
+    .consent__actions .consent__btn { flex: 1; }
+  }
+</style>
+
+<script>
+  import { setChoice, storedChoice, type Choice } from '../scripts/analytics';
+
+  const banner = document.getElementById('consent');
+
+  if (banner) {
+    const show = () => {
+      banner.hidden = false;
+    };
+    if (!storedChoice()) show();
+
+    banner.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-consent]');
+      if (!button) return;
+      setChoice(button.dataset.consent as Choice);
+      banner.hidden = true;
+    });
+
+    // The footer's "Cookie settings" button
+    document.addEventListener('click', (event) => {
+      if (!(event.target as Element).closest('[data-consent-open]')) return;
+      show();
+      banner.querySelector<HTMLButtonElement>('[data-consent]')?.focus();
+    });
+  }
+</script>

@@ -102,6 +102,23 @@ export function withBrand(core: string): string {
  */
 export const mapUrl = 'https://maps.google.com/?cid=15034585172282392945';
 
+/**
+ * Measurement, loaded by src/scripts/analytics.ts behind the cookie choice.
+ * Both accounts belong to the business's Google account. An empty string
+ * turns that tool off.
+ */
+export const analytics = {
+  /** Google Analytics 4, property "afitechnologies.co.in". */
+  ga4: 'G-KG2BJ7RG7B',
+  /** Microsoft Clarity, project "AFI Technologies website". */
+  clarity: 'zpe57f8lxp',
+  /** Tags load only on this host, so previews and localhost are never counted. */
+  host: 'afitechnologies.co.in',
+} as const;
+
+/** Where the quote form posts: public/api/quote.php, which emails site.email. */
+export const quoteEndpoint = '/api/quote.php';
+
 export const nav = [
   { label: 'Products', href: '/products/' },
   { label: 'Technical', href: '/technicals/' },
@@ -139,6 +156,7 @@ export const footerNav = [
       { label: 'Why choose us', href: '/why-us/' },
       { label: 'Contact', href: '/contact-us/' },
       { label: 'Request a quote', href: '/get-quote/' },
+      { label: 'Privacy policy', href: '/privacy-policy/' },
     ],
   },
 ] as const;

@@ -14,6 +14,7 @@
 import { site, mapUrl } from '../data/site';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
 
 /* Fonts are self-hosted: see src/styles/fonts.css. Body text (400) and
    display headings (700) are preloaded so they arrive with the stylesheet
@@ -244,5 +245,6 @@ const schema = {
       <slot />
     </main>
     <SiteFooter />
+    <ConsentBanner />
   </body>
 </html>

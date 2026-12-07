@@ -9,7 +9,7 @@
  */
 import { products } from '../data/products';
 import { rfqChecklist } from '../data/specs';
-import { site } from '../data/site';
+import { site, quoteEndpoint } from '../data/site';
 
 export interface Props {
   /** Preselects the product when the form is embedded on a product page. */
@@ -20,27 +20,35 @@ export interface Props {
 const { preselect = '', compact = false } = Astro.props;
 
 /**
- * SET BEFORE GOING LIVE — see CONTENT-TODO.md.
- * The site is static, so the form posts to a hosted endpoint (Formspree,
- * Web3Forms, Netlify Forms). The service must accept multipart/form-data for
- * the drawing upload, and should deliver to a domain mailbox rather than the
- * current Gmail address. Until it is set, the form posts to the mail client so
- * an enquiry is never silently dropped.
+ * The form posts to public/api/quote.php on the same host, which emails the
+ * enquiry and any drawings to site.email (see that file for the limits and the
+ * backup copy it keeps). With JavaScript the post happens in the background and
+ * the form shows the result in place; without it, the browser posts normally
+ * and the script redirects to /thank-you/.
+ *
+ * The limits below must match MAX_FILES and MAX_TOTAL in quote.php.
  */
-const FORM_ENDPOINT = '';
-const action = FORM_ENDPOINT || `mailto:${site.email}`;
+const MAX_FILES = 5;
+const MAX_MB = 10;
+const source = Astro.url.pathname;
 ---
 
 <div class={`qf ${compact ? 'qf--compact' : ''}`}>
   <form
     class="qf__form"
     id="quote-form"
-    action={action}
+    action={quoteEndpoint}
     method="post"
     enctype="multipart/form-data"
     novalidate
+    data-max-files={MAX_FILES}
+    data-max-mb={MAX_MB}
   >
-    {!FORM_ENDPOINT && <input type="hidden" name="_subject" value="Website quote request" />}
+    <input type="hidden" name="source" value={source} />
+    {/* Spam trap: hidden from people and screen readers, filled in by bots. */}
+    <p class="qf__trap" aria-hidden="true">
+      <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </p>
 
     <div class="qf__grid">
       <p class="field">
@@ -112,9 +120,9 @@ const action = FORM_ENDPOINT || `mailto:${site.email}`;
 
       <p class="field field--full">
         <label for="qf-file">Drawing or sample photo</label>
-        <input id="qf-file" name="drawing" type="file" multiple
+        <input id="qf-file" name="drawing[]" type="file" multiple
                accept=".pdf,.dxf,.dwg,.step,.stp,.png,.jpg,.jpeg,.zip" />
-        <span class="hint">PDF, DXF, DWG, STEP or a photo, up to 10&nbsp;MB. A drawing gets you a firm price instead of an estimate.</span>
+        <span class="hint">PDF, DXF, DWG, STEP, ZIP or a photo: up to {MAX_FILES} files, {MAX_MB}&nbsp;MB in all. A drawing gets you a firm price instead of an estimate.</span>
       </p>
     </div>
 
@@ -127,6 +135,16 @@ const action = FORM_ENDPOINT || `mailto:${site.email}`;
     </div>
 
     <p class="qf__status" id="qf-status" role="status" aria-live="polite"></p>
+
+    <div class="qf__done" id="qf-done" tabindex="-1" hidden>
+      <p class="eyebrow">Enquiry sent</p>
+      <h2 class="qf__doneTitle">Thank you. Your enquiry has reached us.</h2>
+      <p>
+        We reply to most enquiries within one working day, from {site.email}. If it is
+        urgent, call <a href={`tel:${site.phoneHref}`}>{site.phone}</a> and quote
+        reference <strong class="mono" id="qf-ref"></strong>.
+      </p>
+    </div>
   </form>
 
   {!compact && (
@@ -202,6 +220,18 @@ const action = FORM_ENDPOINT || `mailto:${site.email}`;
   .qf__submit .btn { align-self: flex-start; }
   .qf__status { margin-top: 16px; font-size: 15px; font-weight: 600; }
   .qf__status[data-state='error'] { color: #B33A1B; }
+  .qf__status a { color: inherit; }
+
+  .qf__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .qf__form { position: relative; }
+
+  /* After a successful send the fields give way to the confirmation. */
+  .qf__form.is-sent > :not(.qf__done) { display: none; }
+  .qf__done { display: grid; gap: 14px; }
+  .qf__done[hidden] { display: none; }
+  .qf__done:focus { outline: none; }
+  .qf__doneTitle { font-size: clamp(24px, 3vw, 32px); }
+  .qf__done p:last-child { color: var(--ink-soft); max-width: 60ch; }
 
   .qf__aside {
     background: var(--ink);
@@ -237,42 +267,105 @@ const action = FORM_ENDPOINT || `mailto:${site.email}`;
 </style>
 
 <script>
+  import { site } from '../data/site';
+  import { track } from '../scripts/analytics';
+
   const form = document.getElementById('quote-form') as HTMLFormElement | null;
   const status = document.getElementById('qf-status');
+  const done = document.getElementById('qf-done');
 
-  if (form && status) {
-    form.addEventListener('submit', (event) => {
+  const fallback = `Please email ${site.email} or call ${site.phone} instead.`;
+
+  const say = (state: '' | 'error', text: string) => {
+    if (!status) return;
+    status.dataset.state = state;
+    status.textContent = text;
+  };
+
+  /** The first problem with the visitor's input, marking the field, or null. */
+  const check = (f: HTMLFormElement): string | null => {
+    const required = Array.from(
+      f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')
+    );
+    let problem: string | null = null;
+
+    for (const el of required) {
+      el.removeAttribute('aria-invalid');
+      const label =
+        f.querySelector(`label[for="${el.id}"]`)?.textContent?.replace('*', '').trim() ?? 'This field';
+
+      if (!el.value.trim()) {
+        el.setAttribute('aria-invalid', 'true');
+        problem ??= `${label} is required.`;
+      } else if (el.getAttribute('type') === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value)) {
+        el.setAttribute('aria-invalid', 'true');
+        problem ??= 'That email address does not look right.';
+      }
+    }
+    if (problem) return problem;
+
+    const files = f.querySelector<HTMLInputElement>('#qf-file');
+    const maxFiles = Number(f.dataset.maxFiles);
+    const maxMb = Number(f.dataset.maxMb);
+    if (files?.files?.length) {
+      files.removeAttribute('aria-invalid');
+      const total = Array.from(files.files).reduce((sum, file) => sum + file.size, 0);
+      if (files.files.length > maxFiles || total > maxMb * 1024 * 1024) {
+        files.setAttribute('aria-invalid', 'true');
+        return `Attach up to ${maxFiles} files, ${maxMb} MB in all. For larger drawings, email them to ${site.email}.`;
+      }
+    }
+    return null;
+  };
+
+  if (form && status && done) {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    form.addEventListener('submit', async (event) => {
       // Validated here rather than by the browser bubble so the message names
       // the field and is announced by the live region.
-      const required = Array.from(
-        form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')
-      );
-      const problems: string[] = [];
-
-      for (const el of required) {
-        el.removeAttribute('aria-invalid');
-        const label =
-          form.querySelector(`label[for="${el.id}"]`)?.textContent?.replace('*', '').trim() ?? 'This field';
-
-        if (!el.value.trim()) {
-          el.setAttribute('aria-invalid', 'true');
-          problems.push(`${label} is required.`);
-        } else if (el.getAttribute('type') === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value)) {
-          el.setAttribute('aria-invalid', 'true');
-          problems.push('That email address does not look right.');
-        }
-      }
-
-      if (problems.length > 0) {
+      const problem = check(form);
+      if (problem) {
         event.preventDefault();
-        status.dataset.state = 'error';
-        status.textContent = problems[0];
+        say('error', problem);
         form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
         return;
       }
 
-      status.dataset.state = '';
-      status.textContent = 'Sending…';
+      // Without fetch the browser posts normally and lands on /thank-you/.
+      if (!('fetch' in window)) return;
+      event.preventDefault();
+
+      say('', 'Sending…');
+      if (button) button.disabled = true;
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const result = (await response.json().catch(() => ({}))) as { ok?: boolean; ref?: string; error?: string };
+
+        if (!response.ok || !result.ok) {
+          say('error', `${result.error ?? 'Sorry, the enquiry could not be sent.'} ${fallback}`);
+          return;
+        }
+
+        const product = (form.elements.namedItem('product') as HTMLSelectElement | null)?.value || 'not set';
+        track('generate_lead', { lead_source: 'quote_form', product, page: location.pathname });
+
+        const ref = document.getElementById('qf-ref');
+        if (ref) ref.textContent = result.ref ?? '';
+        form.classList.add('is-sent');
+        done.hidden = false;
+        done.scrollIntoView({ block: 'center' });
+        done.focus({ preventScroll: true });
+      } catch {
+        say('error', `The enquiry could not be sent: the connection failed. ${fallback}`);
+      } finally {
+        if (button) button.disabled = false;
+      }
     });
   }
 </script>

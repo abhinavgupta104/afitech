@@ -93,7 +93,11 @@ const expires = new Date(cert.expires).toLocaleDateString('en-GB', {
     </a>
 
     <div class="ftr__base">
-      <p>© {year} {site.name}. All rights reserved.</p>
+      <p class="ftr__legal">
+        <span>© {year} {site.name}. All rights reserved.</span>
+        <a href="/privacy-policy/">Privacy policy</a>
+        <button type="button" class="ftr__cookies" data-consent-open>Cookie settings</button>
+      </p>
       <div class="ftr__baseend">
         <ul class="ftr__social">
           <li>
@@ -220,6 +224,17 @@ const expires = new Date(cert.expires).toLocaleDateString('en-GB', {
     font-size: 14px;
     color: #989898;
   }
+  .ftr__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+  .ftr__legal a, .ftr__cookies { color: #D1D1D1; min-height: 32px; display: inline-flex; align-items: center; }
+  .ftr__cookies {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .ftr__cookies:hover { color: #fff; text-decoration: underline; }
   .ftr__baseend { display: flex; align-items: center; gap: 22px; }
   .ftr__social { display: flex; gap: 10px; list-style: none; margin: 0; padding: 0; }
   .ftr__social a {
@@ -259,7 +274,7 @@ const expires = new Date(cert.expires).toLocaleDateString('en-GB', {
   /* For fingers, not cursors. The address block is how a phone reaches AFI. */
   @media (pointer: coarse) {
     .ftr__contact { gap: 0; }
-    .ftr__contact a, .ftr__map, .ftr__top-link { min-height: 44px; }
+    .ftr__contact a, .ftr__map, .ftr__top-link, .ftr__legal a, .ftr__cookies { min-height: 44px; }
     .ftr__col ul { gap: 0; }
     .ftr__col a { padding-block: 11px; }
   }

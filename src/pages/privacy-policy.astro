@@ -1,0 +1,155 @@
+---
+/**
+ * Privacy policy. It describes what the code does, so it changes with it:
+ *   - the quote form: public/api/quote.php (KEEP_DAYS, where the email goes)
+ *   - the cookie choice and the two analytics tools: src/scripts/analytics.ts
+ *   - retention set in the Google Analytics property (14 months)
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, withBrand } from '../data/site';
+
+const a = site.address;
+const updated = '7 December 2026';
+---
+
+<Base
+  title={withBrand('Privacy Policy')}
+  description="How AFI Technologies handles what you send through this website: enquiries and drawings, Google Analytics and Microsoft Clarity cookies, and your choices."
+  path="/privacy-policy/"
+>
+  <PageHeader
+    eyebrow="Legal"
+    title="Privacy policy"
+    lede="What we collect through this website, why, who else handles it, and the choices you have."
+  />
+
+  <section class="legal">
+    <div class="wrap legal__body">
+      <p class="legal__updated mono">Last updated {updated}</p>
+
+      <p>
+        This policy covers afitechnologies.co.in, run by {site.name}, {a.line1}, {a.line2},
+        {a.locality}, {a.city} {a.postalCode}, {a.region}, {a.countryName}. For anything about your
+        information, email <a href={`mailto:${site.email}`}>{site.email}</a> or call
+        <a href={`tel:${site.phoneHref}`}>{site.phone}</a>.
+      </p>
+
+      <h2>What you send us</h2>
+      <p>
+        <strong>The quote form</strong> asks for your name, company, work email and phone, details of
+        the part you need, and lets you attach drawings or photos. We use them to answer you, prepare
+        a quote and, if you order, to make and deliver the part. We do not add you to a mailing list.
+      </p>
+      <p>
+        The form emails your enquiry to our business inbox, which is a Gmail account provided by Google.
+        A copy is also kept on our web host, Hostinger, in case an email goes missing, and is deleted
+        automatically after 180 days. Drawings are confidential: we do not share them outside
+        {site.name}, apart from the providers named on this page, who store them for us.
+      </p>
+      <p>
+        <strong>Email, phone and WhatsApp.</strong> When you contact us directly we receive what you
+        send through that service (Gmail by Google, WhatsApp by Meta).
+      </p>
+
+      <h2 id="cookies">Analytics and cookies</h2>
+      <p>We use two tools to see how the site is used, so we can make it more useful:</p>
+      <ul>
+        <li>
+          <strong>Google Analytics</strong> (Google) counts visits, the pages viewed, how visitors
+          arrived (for example from a search engine), their device and approximate location, and
+          actions such as sending the quote form or tapping the phone number. It does not receive what
+          you write in the form. Its cookies are <code>_ga</code> and <code>_ga_*</code>, which last
+          up to two years. We keep Analytics data for 14 months.
+        </li>
+        <li>
+          <strong>Microsoft Clarity</strong> (Microsoft) records how pages are used, such as clicks,
+          scrolling and taps, as replays and heatmaps. It masks what you type into the form, so the
+          content of your enquiry is not recorded. Its cookies are <code>_clck</code> (one year) and
+          <code>_clsk</code> (one day), and Microsoft may set <code>MUID</code> on its own domains.
+          Microsoft keeps recordings for 30 days and summary data for up to 13 months.
+        </li>
+      </ul>
+      <p>We use no advertising or social media cookies, and we do not sell anyone's information.</p>
+
+      <h3>Your choice</h3>
+      <p>
+        If you visit from the European Economic Area, the United Kingdom or Switzerland, neither tool
+        sets cookies unless you choose <strong>Accept</strong>. Everywhere else they run unless you
+        choose <strong>Decline</strong>. If you decline, neither tool loads on the pages you visit
+        next, and their cookies are deleted.
+      </p>
+      <p>
+        You can change your answer at any time with
+        <button type="button" class="legal__link" data-consent-open>Cookie settings</button>, also at
+        the bottom of every page. Your answer is kept in your browser's local storage (under
+        <code>afi-consent</code>, not a cookie) for 12 months, after which we ask again. You can also
+        block cookies in your browser settings.
+      </p>
+
+      <h2>Our web host</h2>
+      <p>
+        Hostinger hosts this website. Like any web server, it records technical logs (IP address,
+        browser, the pages requested and when) to keep the site secure and running.
+      </p>
+
+      <h2>Who else handles your information</h2>
+      <ul>
+        <li>Google: our business email (Gmail) and Google Analytics</li>
+        <li>Microsoft: Clarity</li>
+        <li>Hostinger: website hosting and the backup copy of enquiries</li>
+        <li>Meta: WhatsApp, if you message us there</li>
+      </ul>
+      <p>
+        These companies may store information outside India. We share personal information with no one
+        else unless the law requires it.
+      </p>
+
+      <h2>How long we keep it</h2>
+      <ul>
+        <li>Enquiries in our inbox: as long as we need them to answer you and, if you become a customer, for our order, tax and accounting records</li>
+        <li>The backup copy on our web host: 180 days</li>
+        <li>Google Analytics: 14 months</li>
+        <li>Microsoft Clarity: 30 days for recordings, up to 13 months for summary data</li>
+        <li>Your cookie choice: 12 months</li>
+      </ul>
+
+      <h2>Your rights</h2>
+      <p>
+        You can ask to see the personal information we hold about you, have it corrected or deleted,
+        or withdraw consent you have given. Write to <a href={`mailto:${site.email}`}>{site.email}</a>.
+        Indian law, including the Digital Personal Data Protection Act, 2023, gives you these rights,
+        and we respond to requests in line with it.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        If we change how we handle information, we update this page and the date at the top.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal { background: var(--surface); }
+  .legal__body { max-width: calc(72ch + 2 * var(--gutter)); }
+  .legal__body > * + * { margin-top: 16px; }
+  .legal__body h2 { font-size: clamp(24px, 3vw, 30px); margin-top: 44px; }
+  .legal__body h3 { font-size: 21px; margin-top: 28px; }
+  .legal__body ul { padding-left: 20px; }
+  .legal__body li + li { margin-top: 10px; }
+  .legal__body li::marker { color: var(--accent); }
+  .legal__body code { font-family: var(--font-mono); font-size: .88em; background: var(--surface-2); padding: 1px 5px; border-radius: 2px; }
+  .legal__updated { font-size: 13px; color: var(--muted); }
+  .legal__link {
+    font: inherit;
+    color: var(--accent-ink);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .legal__link:hover { color: var(--accent-press); }
+</style>

@@ -37,7 +37,9 @@ export const site = {
     countryName: 'India',
   },
 
-  hours: 'Monday to Saturday, 9:30am – 6:30pm IST', // VERIFY
+  // Confirmed by the owner on 7 Dec 2026; the Google Business Profile matches.
+  // Base.astro repeats it as openingHours for the structured data.
+  hours: 'Monday to Saturday, 9:30am – 6:30pm IST',
 
   social: {
     youtube: 'https://www.youtube.com/@AFITechnologies',
@@ -92,10 +94,13 @@ export function withBrand(core: string): string {
   return branded.length <= TITLE_MAX ? branded : core;
 }
 
-const a = site.address;
-export const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `${a.line1}, ${a.line2}, ${a.locality}, ${a.city} ${a.postalCode}, ${a.region}, India`
-)}`;
+/**
+ * AFI's Google Business Profile listing. A `cid` link opens the listing itself
+ * (reviews, hours, directions) rather than a search for the address, and the
+ * structured data cites it to tie this site to that listing: there is an
+ * unrelated "Afi Technologies, Inc." that search engines confuse it with.
+ */
+export const mapUrl = 'https://maps.google.com/?cid=15034585172282392945';
 
 export const nav = [
   { label: 'Products', href: '/products/' },

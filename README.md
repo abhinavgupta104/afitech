@@ -99,16 +99,21 @@ so text never waits on a third-party origin.
 
 These cannot be done from the code:
 
-1. **Google Search Console.** Verify the domain (DNS is simplest, or paste the
-   meta-tag token into `site.verification.google`). Submit
-   `https://afitechnologies.co.in/sitemap-index.xml`, remove the old
-   `sitemap_index.xml` if it is still listed, and request indexing for the
-   homepage, `/products/` and `/cnc-key-sheets/`. Check the Page indexing
-   report after two to four weeks.
+1. **Google Search Console.** Done 7 Dec 2026: domain property verified by DNS
+   TXT record, owned by the developer's Google account and the business
+   account that manages the Business Profile; `sitemap-index.xml` submitted
+   (read successfully, 47 pages); indexing requested for the main pages. Still
+   to do: check the Page indexing report after two to four weeks.
 2. **Bing Webmaster Tools.** Import the site from Search Console.
 3. **Google Business Profile.** The single biggest lever for "membrane keypad
-   manufacturer in Pune". Use the address and phone exactly as the site prints
-   them, link the website, add product photos.
+   manufacturer in Pune". Managed from the business's own Google account. On 7
+   Dec 2026 the wrong categories (software, telecoms) were replaced, the
+   description rewritten, hours set to match the site and the four missing
+   product lines added. Still to do: the phone number is rejected by Google
+   under its misrepresentation policy (twice), so appeal it with proof that
+   the number belongs to the business; add real photos (outside, signage, the
+   shop floor); reply to every new review. The site links to the listing
+   through `mapUrl` in `src/data/site.ts`.
 4. **Same name, address and phone everywhere**: IndiaMART, ExportersIndia,
    JustDial, TradeIndia. Mismatches dilute local ranking.
 5. **A LinkedIn company page**, then update `site.social.linkedin`.

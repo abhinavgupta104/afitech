@@ -9,7 +9,7 @@
  * where you actually are, and whether the certification is real — then gives
  * the site map the old one never had.
  */
-import { site, footerNav } from '../data/site';
+import { site, footerNav, mapUrl } from '../data/site';
 import Logo from './Logo.astro';
 
 const a = site.address;
@@ -21,9 +21,6 @@ const year = new Date().getFullYear();
 const expires = new Date(cert.expires).toLocaleDateString('en-GB', {
   day: 'numeric', month: 'long', year: 'numeric',
 });
-const mapQuery = encodeURIComponent(
-  `${a.line1}, ${a.line2}, ${a.locality}, ${a.city} ${a.postalCode}, ${a.region}`
-);
 ---
 
 <footer class="ftr">
@@ -38,7 +35,7 @@ const mapQuery = encodeURIComponent(
           {a.locality}, {a.city} – {a.postalCode}<br />
           {a.region}, {a.countryName}
         </address>
-        <a class="ftr__map" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} rel="noopener">
+        <a class="ftr__map" href={mapUrl} rel="noopener">
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5a4.5 4.5 0 0 1 4.5 4.5c0 3.2-4.5 8.5-4.5 8.5S3.5 9.2 3.5 6A4.5 4.5 0 0 1 8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="6" r="1.7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
           View on the map
         </a>
